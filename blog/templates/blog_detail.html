@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ post.title }}</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #f0f0f0;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .container {
+            margin-top: 30px;
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .text-content {
+            flex: 1;
+        }
+
+        .text-content h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .text-content p {
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .category {
+            font-weight: bold;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        .image-container img {
+            max-width: 300px;
+            border-radius: 12px;
+        }
+
+        .like-section {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .like-button {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.2s;
+        }
+
+        .like-button.liked {
+            color: #e0245e;
+        }
+
+        #like-count {
+            font-weight: bold;
+            margin-left: 10px;
+            font-size: 18px;
+        }
+
+        a.back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #ccc;
+            text-decoration: none;
+        }
+
+        a.back-link:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-content">
+            <h1 style="color:  rgb(108, 112, 225);">{{ post.title }}</h1>
+            <p>{{ post.content }}</p>
+            <p style="color: chocolate;" class="category">Category: {{ post.category }}</p>
+
+            <div class="like-section">
+                <form id="like-form" method="post" action="{% url 'like_post' post.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="like-button {% if user in post.likes.all %}liked{% endif %}">♥</button>
+                    <span id="like-count">{{ post.likes.count }}</span> Likes
+                </form>
+            </div>
+
+            <a style="text-decoration: none; color:  rgb(108, 112, 225);" href="{% url 'home' %}" class="back-link">← BACK</a>
+        </div>
+
+        {% if post.image %}
+        <div class="image-container">
+            <img src="{{ post.image.url }}" alt="Blog Image">
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const form = document.getElementById('like-form');
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const likeButton = form.querySelector('.like-button');
+                const likeCount = document.getElementById('like-count');
+
+                likeButton.classList.toggle('liked', data.liked);
+                likeCount.textContent = data.likes_count;
+            });
+        });
+    </script>
+</body>
+</html>
